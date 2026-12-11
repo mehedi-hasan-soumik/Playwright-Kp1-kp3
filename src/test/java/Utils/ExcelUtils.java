@@ -1,0 +1,39 @@
+package Utils;
+
+import java.io.FileInputStream;
+
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+
+public class ExcelUtils {
+    private static Workbook workbook;
+    private static Sheet sheet;
+
+    public static Object[][] getSheetData(String filePath, String sheetName) {
+        Object[][] data = null;
+        try (FileInputStream fis = new FileInputStream(filePath)) {
+            workbook = WorkbookFactory.create(fis);
+            sheet = workbook.getSheet(sheetName);
+
+            int rowCount = sheet.getLastRowNum();
+            int colCount = sheet.getRow(0).getLastCellNum();
+
+            data = new Object[rowCount][colCount];
+
+            for (int i = 0; i < rowCount; i++) {
+                Row row = sheet.getRow(i + 1);
+                for (int j = 0; j < colCount; j++) {
+                    DataFormatter formatter = new DataFormatter();
+                    data[i][j] = formatter.formatCellValue(row.getCell(j));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return data;
+    }
+}
+
